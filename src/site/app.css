@@ -1,0 +1,113 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#ffffff, #101114);
+  --bar: light-dark(#15161a, #1f2026);
+  --quiet: light-dark(#55575f, #b0b2ba);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* One colour per section. The band keeps the full-strength colour in both themes. */
+.time {
+  --tk-accent: light-dark(#1f4bff, #86a0ff);
+  --tk-on-accent: light-dark(#fff, #0c0d10);
+  --tk-band: #1f4bff;
+  --tk-on-band: #fff;
+}
+.duration {
+  --tk-accent: light-dark(#ff6a13, #ff8a45);
+  --tk-on-accent: #15161a;
+  --tk-band: #ff6a13;
+  --tk-on-band: #15161a;
+}
+.countdown {
+  --tk-accent: light-dark(#d8261c, #ff7a70);
+  --tk-on-accent: light-dark(#fff, #0c0d10);
+  --tk-band: #d8261c;
+  --tk-on-band: #fff;
+}
+.stopwatch {
+  --tk-accent: #ffc700;
+  --tk-on-accent: #15161a;
+  --tk-accent-line: light-dark(#d4380d, #ffc700);
+  --tk-band: #ffc700;
+  --tk-on-band: #15161a;
+}
+.range {
+  --tk-accent: light-dark(#007a63, #3fcfb0);
+  --tk-on-accent: light-dark(#fff, #0c0d10);
+  --tk-band: #007a63;
+  --tk-on-band: #fff;
+}
+.time,
+.duration,
+.countdown,
+.stopwatch,
+.range {
+  --tk-soft: color-mix(in oklab, var(--tk-accent) 26%, var(--tk-surface));
+  --stage: color-mix(in oklab, var(--tk-accent) 14%, var(--page));
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: 60px;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--tk-ink);
+  font: 16px/1.5 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  overflow-x: clip;
+}
+.wrap {
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: max(16px, 4vw);
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.seg {
+  --seg: var(--tk-ink);
+  --seg-on: var(--page);
+  display: inline-flex;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 2px var(--seg);
+}
+.seg button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.seg button[aria-pressed='true'] {
+  background: var(--seg);
+  color: var(--seg-on);
+}
+.big {
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 24px;
+  background: var(--tk-ink);
+  color: var(--page);
+  font-weight: 700;
+}

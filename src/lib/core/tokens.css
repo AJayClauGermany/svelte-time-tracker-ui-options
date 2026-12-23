@@ -1,0 +1,66 @@
+/* The five colours every control is drawn with. Set them on any parent to re-theme. */
+:root {
+  --tk-ink: light-dark(#15161a, #f4f3ef);
+  --tk-surface: light-dark(#ffffff, #1b1c21);
+  --tk-accent: light-dark(#1f4bff, #6d8cff);
+  --tk-on-accent: light-dark(#ffffff, #0c0d10);
+  --tk-line: color-mix(in oklab, var(--tk-ink) 18%, transparent);
+  --tk-dim: color-mix(in oklab, var(--tk-ink) 62%, var(--tk-surface));
+  --tk-soft: color-mix(in oklab, var(--tk-accent) 16%, var(--tk-surface));
+}
+
+/* Shared basics. Every control's root has class="tk". */
+.tk {
+  box-sizing: border-box;
+  max-width: 100%;
+  color: var(--tk-ink);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tk *,
+.tk *::before {
+  box-sizing: border-box;
+}
+.tk svg,
+svg.tk {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.tk [role='slider'],
+.tk[role='slider'] {
+  cursor: grab;
+}
+.tk [role='slider']:active,
+.tk[role='slider']:active {
+  cursor: grabbing;
+}
+.tk :focus-visible,
+.tk:focus-visible {
+  outline: 3px solid var(--tk-ink);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+.tk [data-quiet]:focus-visible,
+.tk[data-quiet]:focus-visible {
+  outline: none;
+}
+.tk button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.tk text {
+  fill: var(--tk-ink);
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
