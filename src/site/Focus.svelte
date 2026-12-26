@@ -1,6 +1,8 @@
 <script lang="ts">
   import { app } from './app.svelte'
   import { designs, repo, sections, type Design } from './catalog'
+  import Looks from './Looks.svelte'
+  import MakeOwn from './MakeOwn.svelte'
   import Readout from './Readout.svelte'
   import Settings from './Settings.svelte'
   import Stage from './Stage.svelte'
@@ -20,7 +22,6 @@
   const back = $derived(group[(i - 1 + group.length) % group.length])
   const section = $derived(sections.find((s) => s.id === design.kind)!)
   const link = $derived(`${repo}/blob/main/${design.file}`)
-  void app
 </script>
 
 <main class="focus wrap {design.kind}">
@@ -33,6 +34,7 @@
       </div>
     </div>
     {#if frame && (frame === 300 ? 320 : frame - 20) < design.min}<p class="note">Needs about {design.min} px each way, so expect it to be cut off here.</p>{/if}
+    {#if design.swap}<div class="looks"><Looks {design} /></div>{/if}
     <Settings kind={design.kind} />
   </div>
   <div class="text">
@@ -43,12 +45,20 @@
     <p>{design.good}</p>
     <h2>Watch out for</h2>
     <p>{design.watch}</p>
-    {#if design.kind !== 'stopwatch'}
+    {#if design.swap}<MakeOwn {design} />{/if}
+    {#if design.kind !== 'stopwatch' && design.id !== 'own-units'}
       <h2>How fast is it?</h2>
       <Trial {design} {busy} touched={from !== null} />
     {/if}
     <h2>Does it work for you?</h2>
     <Verdict id={design.id} />
+    <label class="note-in">
+      What was hard, or good? <span>Goes into Results.</span>
+      <textarea rows="2" value={app.notes[design.id] ?? ''} oninput={(e) => {
+        if (e.currentTarget.value) app.notes[design.id] = e.currentTarget.value
+        else delete app.notes[design.id]
+      }}></textarea>
+    </label>
     <p class="src"><a href={link}>Source: {design.file.split('/').at(-1)}</a></p>
   </div>
   <nav class="turn" aria-label="More controls">
@@ -64,6 +74,12 @@
     gap: 28px clamp(24px, 5vw, 72px);
     padding-block: 28px 56px;
     align-items: start;
+  }
+  @media (min-width: 821px) and (min-height: 800px) {
+    .stagecol {
+      position: sticky;
+      top: 64px;
+    }
   }
   .stagecol :global(.stage) {
     min-height: min(560px, 70vh);
@@ -81,6 +97,32 @@
   .note {
     margin: 0 0 12px;
     font-weight: 600;
+  }
+  .looks {
+    margin-bottom: 14px;
+  }
+  .note-in {
+    display: block;
+    margin-top: 14px;
+    font-weight: 600;
+  }
+  .note-in span {
+    font-weight: 400;
+    color: var(--quiet);
+  }
+  textarea {
+    display: block;
+    width: 100%;
+    max-width: 60ch;
+    margin-top: 6px;
+    padding: 10px 12px;
+    font: inherit;
+    font-weight: 400;
+    color: inherit;
+    background: var(--page);
+    border: 2px solid var(--tk-ink);
+    border-radius: 10px;
+    resize: vertical;
   }
   .crumb {
     color: inherit;

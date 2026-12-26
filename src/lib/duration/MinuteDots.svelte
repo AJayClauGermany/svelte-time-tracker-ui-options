@@ -1,9 +1,18 @@
 <script lang="ts">
+  import type { Art } from '../core/art'
+  import Draw from '../core/Draw.svelte'
   import { drag, slider, type DragPoint } from '../core/gestures'
   import { cueChange } from '../core/feedback.svelte'
   import { clamp, human } from '../core/time'
 
-  let { value = $bindable(1500), hours = 6 }: { value?: number; hours?: number } = $props()
+  let {
+    value = $bindable(1500), hours = 6, skin,
+  }: {
+    value?: number
+    hours?: number
+    /** Draw each minute as this instead of a dot: one of `marks`, an emoji or a picture. */
+    skin?: Art
+  } = $props()
 
   const total = $derived(Math.round(value / 60))
   // 60 is shown as a full field rather than an empty one an hour further on.
@@ -35,7 +44,8 @@
     {@attach drag({ start: paint, move: paint })}
   >
     {#each { length: 60 } as _, i}
-      <circle cx={15 + (i % 10) * 30} cy={21 + Math.floor(i / 10) * 34} r={i < lit ? 12.5 : 5} class={{ on: i < lit, five: i % 5 === 4 }} />
+      {#if skin && i < lit}<Draw art={skin} x={2 + (i % 10) * 30} y={8 + Math.floor(i / 10) * 34} w={26} />
+      {:else}<circle cx={15 + (i % 10) * 30} cy={21 + Math.floor(i / 10) * 34} r={i < lit ? 12.5 : 5} class={{ on: i < lit, five: i % 5 === 4 }} />{/if}
     {/each}
   </svg>
   <output>{human(value)}</output>

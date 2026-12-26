@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cue, feedback } from '../lib'
+  import { cue, feedback, themes } from '../lib'
   import { app } from './app.svelte'
   import type { Kind } from './catalog'
 
@@ -18,6 +18,13 @@
       {#each [1, 10, 60] as r}<button aria-pressed={app.rate === r} onclick={() => app.setRate(r)}>{r === 1 ? 'Real time' : `${r}×`}</button>{/each}
     </div>
   {/if}
+  <label>
+    Colours
+    <select bind:value={app.theme}>
+      <option value="">Section</option>
+      {#each Object.entries(themes) as [k, t]}<option value={k}>{t.name}</option>{/each}
+    </select>
+  </label>
   <label><input type="checkbox" bind:checked={feedback.sound} onchange={() => cue('press')} /> Clicks</label>
   {#if canBuzz}<label><input type="checkbox" bind:checked={feedback.haptics} onchange={() => cue('major')} /> Vibration</label>{/if}
 </div>
@@ -36,6 +43,19 @@
     min-height: 44px;
     font-weight: 600;
     cursor: pointer;
+  }
+  select {
+    height: 44px;
+    padding: 0 10px;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 2px solid currentColor;
+    border-radius: 22px;
+  }
+  option {
+    color: CanvasText;
+    background: Canvas;
   }
   input {
     width: 20px;

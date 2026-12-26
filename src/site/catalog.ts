@@ -16,8 +16,27 @@ export interface Design {
   good: string
   /** Where it falls short. */
   watch: string
+  /** Added in the latest round. */
+  fresh: boolean
+  /** What can be changed about it from outside. */
+  swap?: Swap
   /** Smallest square, in px, it still fits. */
   min: number
+}
+
+export interface Swap {
+  /** The prop that takes it, and what the ready-made ones are exported as. */
+  prop: 'skin' | 'units' | 'moments' | 'habits'
+  from: string
+  options: Record<string, unknown>
+  /** Name of the look it has when the prop is left out, if that is not one of the options. */
+  bare?: string
+  /** The option it has when the prop is left out, if that is not the first. */
+  usual?: string
+  /** Takes any emoji or picture. */
+  own: boolean
+  /** What to call the thing being changed. */
+  what: string
 }
 
 export const sections: { id: Kind; tab: string; title: string; intro: string }[] = [
@@ -28,8 +47,33 @@ export const sections: { id: Kind; tab: string; title: string; intro: string }[]
   { id: 'range', tab: 'Range', title: 'Set a start and an end', intro: 'The same span everywhere. Most let you move the start, the end or the whole block.' },
 ]
 
+const skin = (from: string, options: Record<string, unknown>, what: string, bare?: string): Swap => ({ prop: 'skin', from, options, bare, own: true, what })
+const swaps: Record<string, Swap> = {
+  KitchenTimer: skin('dials', ui.dials, 'body'),
+  Candle: { ...skin('columns', ui.columns, 'column'), own: false },
+  FillUp: skin('fills', ui.fills, 'container'),
+  Journey: skin('journeys', ui.journeys, 'traveller'),
+  Treats: skin('marks', ui.marks, 'treat'),
+  Reveal: skin('scenes', ui.scenes, 'hidden picture'),
+  BalloonPump: skin('inflatables', ui.inflatables, 'balloon'),
+  SunArc: skin('marks', ui.marks, 'sun', 'Sun'),
+  RotaryPhone: skin('scenes', ui.scenes, 'middle card', 'Plain card'),
+  MinuteDots: skin('marks', ui.marks, 'dot', 'Dots'),
+  Slices: skin('rounds', ui.rounds, 'whole'),
+  Abacus: skin('marks', ui.marks, 'bead', 'Beads'),
+  Turntable: { ...skin('rounds', ui.rounds, 'record label'), usual: 'orange' },
+  Jar: { ...skin('marks', ui.marks, 'thing in the jar'), usual: 'star' },
+  LongCat: skin('stretchers', ui.stretchers, 'animal'),
+  Zipper: skin('scenes', ui.scenes, 'lining', 'Plain lining'),
+  OwnUnits: { prop: 'units', from: 'units', options: ui.units, own: false, what: 'set of units' },
+  DayMoments: { prop: 'moments', from: 'moments', options: ui.moments, own: false, what: 'set of moments' },
+  LastTime: { prop: 'habits', from: 'habits', options: ui.habits, own: false, what: 'history' },
+}
+const fresh = ['RotaryPhone', 'DayMoments', 'SayTime', 'Slices', 'Scribble', 'OwnUnits', 'LastTime', 'Abacus', 'FillUp', 'Journey', 'Treats', 'Reveal', 'BalloonPump', 'Turntable', 'Jar', 'PunchCard', 'LongCat', 'Zipper']
+
 const d = (kind: Kind, name: string, view: Component<any>, file: string, min: number, how: string, good: string, watch: string): Design => ({
   id: file.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase(), name, kind, view, file: `src/lib/${kind}/${file}.svelte`, how, good, watch, min,
+  swap: swaps[file], fresh: fresh.includes(file),
 })
 
 export const designs: Design[] = [
@@ -97,6 +141,18 @@ export const designs: Design[] = [
     'Tap or hold a step.',
     'Nothing to learn, works with any input, and has undo. Best for small corrections.',
     'Setting from scratch takes many taps.'),
+  d('time', 'Before or after', ui.DayMoments, 'DayMoments', 290,
+    'Pick a moment you know, then slide earlier or later.',
+    '“Half an hour before dinner” is how people already say it. The moments are yours to set.',
+    'Only as good as the list. More than two hours from any moment takes another control.'),
+  d('time', 'Rotary phone', ui.RotaryPhone, 'RotaryPhone', 290,
+    'Put a finger in a digit and turn it to the stop. Or tap it.',
+    'Hard to do by accident and fun to do on purpose. The run back gives you time to think.',
+    'Slow, and high digits are slower. Anyone under thirty may need the hint.'),
+  d('time', 'Say it out loud', ui.SayTime, 'SayTime', 240,
+    'Tap the microphone and say a time.',
+    'No aiming at all, so it suits full hands, gloves or poor eyesight. Understands “in twenty minutes”.',
+    'Needs Chrome or Safari and a quiet room. The browser may send the sound to its maker to be read. English only.'),
 
   d('duration', 'Length wheels', ui.WheelDuration, 'WheelDuration', 210,
     'Spin hours, minutes and seconds.',
@@ -138,6 +194,26 @@ export const designs: Design[] = [
     'Drag out from the middle, or spread two fingers.',
     'Bigger is longer, with no reading needed. Works with a pinch.',
     'About one minute per pixel. Use the arrow keys for exact values.'),
+  d('duration', 'Slices', ui.Slices, 'Slices', 290,
+    'Drag round to serve slices. Add whole ones beside the plate.',
+    'A quarter of a pizza is a quarter of an hour. Children get it without a clock.',
+    'Five-minute slices. Single minutes need the arrow keys.'),
+  d('duration', 'Scribble', ui.Scribble, 'Scribble', 270,
+    'Draw a line. The longer it is, the longer the time.',
+    'Any shape works, and you can pick the line up where you left it. A dot every five minutes keeps count.',
+    'Hard to land on an exact minute, and a new line starts from nothing.'),
+  d('duration', 'In your own units', ui.OwnUnits, 'OwnUnits', 310,
+    'Choose what to count in, then tap how many.',
+    'Three pomodoros or two trips to the park, in words your users already have.',
+    'Whole units only, and twelve at most.'),
+  d('duration', 'Same as last time', ui.LastTime, 'LastTime', 280,
+    'Tap a row to use what it usually takes, or slide the line.',
+    'Uses your own record, so the guess is honest. The spread shows how far to trust it.',
+    'Needs some history before it is any help.'),
+  d('duration', 'Abacus', ui.Abacus, 'Abacus', 260,
+    'Push beads to the left to count them.',
+    'Several beads move at once, and every minute can be reached in three moves.',
+    'Going from 9 to 10 minutes means clearing a wire, as on a real one.'),
 
   d('countdown', 'Kitchen timer', ui.KitchenTimer, 'KitchenTimer', 180,
     'Wind it up and let go. It starts by itself.',
@@ -163,6 +239,26 @@ export const designs: Design[] = [
     'Turn either wheel: how long, or done by when.',
     'Answers both questions people have, and shows they are the same setting.',
     'Two wheels for one value can look like two settings.'),
+  d('countdown', 'Fill it up', ui.FillUp, 'FillUp', 240,
+    'Drag the level, tap to start draining.',
+    'Everyone knows what half a cup means. Works with any picture: the colour drains out of it.',
+    'Short times start nearly empty, because full is always an hour.'),
+  d('countdown', 'On the way', ui.Journey, 'Journey', 260,
+    'Pull the traveller back from the goal, then let it go.',
+    '“Are we there yet?” has an answer you can see. Good for waiting with children.',
+    'On a winding path, a minute is only a few pixels.'),
+  d('countdown', 'One by one', ui.Treats, 'Treats', 300,
+    'Tap as many as you want. They get eaten, a bite a minute.',
+    'You can count what is left, and each one gone feels like progress.',
+    'Five minutes each unless you change it, so very short times show only one.'),
+  d('countdown', 'Hidden picture', ui.Reveal, 'Reveal', 260,
+    'Slide sideways to set, tap to start. The picture comes out tile by tile.',
+    'Gives a reason to wait to the end. Use a photo of the reward.',
+    'You see progress, not minutes, so the number has to stay.'),
+  d('countdown', 'Balloon pump', ui.BalloonPump, 'BalloonPump', 290,
+    'Pump the handle. Five minutes a stroke.',
+    'More effort is more time, which hands understand at once. It shrinks as it runs, then pops.',
+    'An hour is twelve strokes. The arrow keys are quicker.'),
 
   d('stopwatch', 'Pocket chronograph', ui.Chrono, 'Chrono', 200,
     'Press the top to start and stop, the side to lap.',
@@ -188,6 +284,18 @@ export const designs: Design[] = [
     'Tap to start or pause, hold to clear.',
     'Seconds run round the edge, which leaves the whole screen for the number.',
     'No laps.'),
+  d('stopwatch', 'Turntable', ui.Turntable, 'Turntable', 280,
+    'Tap to play or stop. Spin the record to nudge the time, move the arm to jump.',
+    'Two sizes of correction in one picture: seconds on the record, minutes on the arm.',
+    'Nothing says the arm can be moved until you try.'),
+  d('stopwatch', 'Jar', ui.Jar, 'Jar', 300,
+    'Tap to start. Something drops in every minute.',
+    'Time spent becomes something you have. Full jars go on the shelf, one an hour.',
+    'Not for counting exactly. Read the number for that.'),
+  d('stopwatch', 'Punch card', ui.PunchCard, 'PunchCard', 300,
+    'Clock in and clock out.',
+    'Keeps every start and stop, so breaks are on record without entering them.',
+    'Stamps can’t be corrected here. Only the last four show.'),
 
   d('range', 'Day ring', ui.SleepRing, 'SleepRing', 200,
     'Drag either end, or the arc to move both.',
@@ -213,7 +321,18 @@ export const designs: Design[] = [
     'Spin the start and the end.',
     'Compact and exact, with the length growing between the wheels.',
     'Moving the whole range means spinning both.'),
+  d('range', 'Long cat', ui.LongCat, 'LongCat', 250,
+    'Pull its head or its tail, or carry it by the middle.',
+    'Nobody has to be told that a longer cat is a longer time. A stripe for every hour.',
+    'Under two hours it is all head and tail.'),
+  d('range', 'Zip', ui.Zipper, 'Zipper', 260,
+    'Slide the two pulls. What is open is your time.',
+    'Reads as open and closed, so it suits opening hours and availability.',
+    'Short openings are narrow. Read the labels.'),
 ]
+
+/** Everything that can be re-dressed, the one with the most looks first. */
+export const swappable = designs.filter((x) => x.swap).toSorted((a, b) => Number(b.swap!.from === 'dials') - Number(a.swap!.from === 'dials'))
 
 export const byId = new Map(designs.map((x) => [x.id, x]))
 

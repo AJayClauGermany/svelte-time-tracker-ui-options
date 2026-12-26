@@ -15,13 +15,13 @@
   )
   const slowest = $derived(Math.max(5, ...rows.flatMap((r) => r.list.map((d) => d.typical ?? 0))))
   const judged = $derived(Object.keys(app.verdicts).length)
-  const any = $derived(judged > 0 || Object.keys(app.trials).length > 0)
+  const any = $derived(judged > 0 || Object.keys(app.trials).length > 0 || Object.keys(app.notes).length > 0)
   let copied = $state('')
   let sure = $state(false)
 
   async function copy() {
     const text = rows
-      .map((r) => `${r.tab}\n${r.list.map((d) => `- ${d.name}: ${d.verdict ? names[d.verdict] : 'not judged'}${d.typical ? `, typically ${d.typical.toFixed(1)} s over ${d.runs} ${d.runs === 1 ? 'run' : 'runs'}` : ''}`).join('\n')}`)
+      .map((r) => `${r.tab}\n${r.list.map((d) => `- ${d.name}: ${d.verdict ? names[d.verdict] : 'not judged'}${d.typical ? `, typically ${d.typical.toFixed(1)} s over ${d.runs} ${d.runs === 1 ? 'run' : 'runs'}` : ''}${app.notes[d.id] ? `\n  “${app.notes[d.id].trim()}”` : ''}`).join('\n')}`)
       .join('\n\n')
     try {
       await navigator.clipboard.writeText(text)
@@ -35,7 +35,7 @@
 
 <main class="wrap results">
   <h1>{any ? `${judged} of ${designs.length} judged` : 'Nothing judged yet'}</h1>
-  <p>Your verdicts and timed runs, kept in this browser only. Best first in each group.</p>
+  <p>Your verdicts, notes and timed runs, kept in this browser only. Best first in each group.</p>
   <div class="row">
     <button class="big" onclick={copy}>{copied || 'Copy as text'}</button>
     {#if any}
@@ -44,6 +44,7 @@
           if (sure) {
             app.verdicts = {}
             app.trials = {}
+            app.notes = {}
           }
           sure = !sure
         }}>{sure ? 'Really clear everything?' : 'Clear'}</button
@@ -59,6 +60,7 @@
             <a href="#{d.id}">{d.name}</a>
             <span class="v {d.verdict}">{d.verdict ? names[d.verdict] : ''}</span>
             <span class="bar">{#if d.typical}<i style:width="{(d.typical / slowest) * 100}%"></i><b>{d.typical.toFixed(1)} s</b>{/if}</span>
+            {#if app.notes[d.id]}<p class="said">{app.notes[d.id]}</p>{/if}
           </li>
         {/each}
       </ul>
@@ -112,6 +114,12 @@
     color: inherit;
     font-weight: 600;
     text-underline-offset: 4px;
+  }
+  .said {
+    grid-column: 1 / -1;
+    margin: 0 0 10px;
+    white-space: pre-wrap;
+    color: var(--quiet);
   }
   .v {
     font-weight: 700;

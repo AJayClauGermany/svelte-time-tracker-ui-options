@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Design } from './catalog'
+  import Looks from './Looks.svelte'
   import Readout from './Readout.svelte'
   import Stage from './Stage.svelte'
   import Verdict from './Verdict.svelte'
@@ -11,10 +12,11 @@
 <article class={design.kind}>
   <Stage {design} {frame} bind:from />
   <div class="head">
-    <h2><a href="#{design.id}">{design.name}</a></h2>
+    <h2><a href="#{design.id}">{design.name}</a>{#if design.fresh}<span class="new">new</span>{/if}</h2>
     <Readout kind={design.kind} {from} />
   </div>
   <p>{design.how}</p>
+  {#if design.swap}<Looks {design} most={6} />{/if}
   <div class="foot">
     <Verdict id={design.id} />
     <a class="open" href="#{design.id}">Test it</a>
@@ -50,6 +52,15 @@
   }
   h2 a:hover {
     text-decoration: underline;
+  }
+  .new {
+    margin-left: 8px;
+    padding: 1px 7px 2px;
+    border-radius: 9px;
+    font-size: 13px;
+    vertical-align: 2px;
+    background: var(--tk-band);
+    color: var(--tk-on-band);
   }
   p {
     margin: 4px 0 12px;

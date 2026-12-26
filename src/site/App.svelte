@@ -3,7 +3,7 @@
   import { remember } from './app.svelte'
   import Band from './Band.svelte'
   import Card from './Card.svelte'
-  import { byId, designs, repo, sections, small } from './catalog'
+  import { byId, designs, repo, sections, small, swappable } from './catalog'
   import Focus from './Focus.svelte'
   import Results from './Results.svelte'
   import Settings from './Settings.svelte'
@@ -12,9 +12,9 @@
 
   let hash = $state(location.hash.slice(1))
   const design = $derived(byId.get(hash))
-  const section = $derived(design ? undefined : (sections.find((s) => s.id === hash) ?? (hash === 'small' || hash === 'results' ? undefined : sections[0])))
+  const section = $derived(design ? undefined : (sections.find((s) => s.id === hash) ?? (hash === 'small' || hash === 'yours' || hash === 'results' ? undefined : sections[0])))
   const tab = $derived(design?.kind ?? section?.id ?? hash)
-  const tabs = [...sections.map((s) => ({ id: s.id as string, tab: s.tab })), { id: 'small', tab: 'Small screens' }, { id: 'results', tab: 'Results' }]
+  const tabs = [...sections.map((s) => ({ id: s.id as string, tab: s.tab })), { id: 'yours', tab: 'Make it yours' }, { id: 'small', tab: 'Small screens' }, { id: 'results', tab: 'Results' }]
 
   async function go() {
     hash = location.hash.slice(1)
@@ -43,6 +43,15 @@
   <Band {section} />
   <main class="wrap grid">
     {#each designs.filter((d) => d.kind === section.id) as d (d.id)}<Card design={d} />{/each}
+  </main>
+{:else if hash === 'yours'}
+  <header class="plain wrap">
+    <h1>Same controls, your pictures</h1>
+    <p>{swappable.length} of the controls take a new look without touching how they work. Pick a ready-made one, or open a control to use any emoji or picture and copy the code. Colours change every control in the gallery.</p>
+    <Settings kind="countdown" />
+  </header>
+  <main class="wrap grid">
+    {#each swappable as d (d.id)}<Card design={d} />{/each}
   </main>
 {:else if hash === 'small'}
   <header class="plain wrap">
@@ -98,7 +107,7 @@
     background: var(--tk-band);
     color: var(--tk-on-band);
   }
-  .tabs a:is(.small, .results)[aria-current] {
+  .tabs a:is(.yours, .small, .results)[aria-current] {
     background: var(--page);
     color: var(--tk-ink);
   }
