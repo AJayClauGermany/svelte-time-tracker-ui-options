@@ -1,8 +1,23 @@
 import { CountdownTimer, StopwatchTimer, clock, delta, feedback, hms, human, span } from '../lib'
-import type { Kind } from './catalog'
+import { themes, themeStyle } from '../lib'
+import type { DialSkin } from '../lib'
+import type { Design, Kind } from './catalog'
 
 export type Verdict = 'works' | 'maybe' | 'no'
+/** What a control is dressed in: a ready-made look by name, or something of the visitor's own. */
+export interface Look {
+  key: string
+  /** An emoji. Pictures are kept apart, in `pictures`. */
+  art?: string
+  /** Changes to the dial, for the kitchen timer. */
+  tune?: Omit<DialSkin, 'art' | 'over' | 'name' | 'faceArt'>
+}
+export const OWN = 'own'
+
 interface Saved {
+  looks: Record<string, Look>
+  notes: Record<string, string>
+  theme: string
   verdicts: Record<string, Verdict>
   trials: Record<string, number[]>
   hour12: boolean
@@ -11,11 +26,12 @@ interface Saved {
 }
 
 const KEY = 'time-controls'
-function load(): Partial<Saved> {
+const PICTURES = 'time-controls-pictures'
+function load<T extends object = Partial<Saved>>(key = KEY): T {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '{}')
+    return JSON.parse(localStorage.getItem(key) ?? '{}')
   } catch {
-    return {}
+    return {} as T
   }
 }
 const saved = load()
@@ -33,6 +49,28 @@ class App {
   /** Seconds taken in each finished trial, per design. */
   trials = $state<Record<string, number[]>>(saved.trials ?? {})
   rate = $state(1)
+  looks = $state<Record<string, Look>>(saved.looks ?? {})
+  /** Uploaded pictures as data URLs, per design. */
+  pictures = $state<Record<string, string>>(load(PICTURES))
+  notes = $state<Record<string, string>>(saved.notes ?? {})
+  theme = $state(saved.theme ?? '')
+
+  /** Props that dress a design the way it was left. */
+  dress(design: Design): Record<string, unknown> {
+    const swap = design.swap
+    const look = this.looks[design.id]
+    if (!swap || !look) return {}
+    const own = look.key === OWN ? (this.pictures[design.id] ?? look.art) : undefined
+    const base = own ?? swap.options[look.key]
+    if (base === undefined) return {}
+    if (!look.tune) return { [swap.prop]: base }
+    return { [swap.prop]: own ? { art: own, ...look.tune } : { ...(base as object), ...look.tune } }
+  }
+  /** Style for a stage, when a set of colours is chosen. */
+  get colours() {
+    const t = themes[this.theme as keyof typeof themes]
+    return t ? `${themeStyle(t)};--stage:${t.ground}` : ''
+  }
 
   setRate(r: number) {
     this.rate = this.countdown.rate = this.stopwatch.rate = r
@@ -78,12 +116,21 @@ feedback.haptics = saved.haptics ?? true
 export function remember() {
   $effect(() => {
     const data: Saved = {
-      verdicts: app.verdicts, trials: app.trials, hour12: app.hour12, sound: feedback.sound, haptics: feedback.haptics,
+      looks: app.looks, notes: app.notes, theme: app.theme, verdicts: app.verdicts, trials: app.trials, hour12: app.hour12, sound: feedback.sound, haptics: feedback.haptics,
     }
     try {
       localStorage.setItem(KEY, JSON.stringify(data))
     } catch {
       // Private windows can refuse storage; the gallery works without it.
+    }
+  })
+  // Kept apart, so that a picture too big to save can't take the verdicts down with it.
+  $effect(() => {
+    const pictures = JSON.stringify(app.pictures)
+    try {
+      localStorage.setItem(PICTURES, pictures)
+    } catch {
+      // Too big or refused: the picture lasts until the page is closed.
     }
   })
 }

@@ -41,6 +41,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   class="stage {design.kind}"
+  style={app.colours}
   onpointerdowncapture={() => {
     busy = true
     touch()

@@ -151,3 +151,35 @@ export function parseTime(text: string, current = 0, now = nowMinutes()): number
   }
   return mod(h * 60 + m + shift, DAY)
 }
+
+/**
+ * Read a time out of a spoken sentence: "set it to half past seven", "in twenty minutes", "seven forty five p.m."
+ * Speech arrives with extra words around the time and with numbers as words or digits.
+ */
+export function parseSpoken(text: string, current = 0, now = nowMinutes()): number | null {
+  const tens: Record<string, number> = { twenty: 20, thirty: 30, forty: 40, fifty: 50 }
+  const s = text
+    .toLowerCase()
+    .replace(/[,!?]|\.$/g, ' ')
+    .replace(/\b(a|p)\.? ?m\b\.?/g, '$1m')
+    .replace(/\bin the morning\b/, 'am')
+    .replace(/\b(in the (afternoon|evening)|at night|tonight)\b/, 'pm')
+    .replace(/\b(please|set|make|change|it|the|time|to be|about|around|at|for|okay|ok)\b/g, ' ')
+    .replace(/\ban? hour\b/g, '1 hour')
+    .replace(/\bhalf 1 hour\b/g, '30 minutes')
+    .replace(/\b(twenty|thirty|forty|fifty)[ -](one|two|three|four|five|six|seven|eight|nine)\b/g, (_, t, u) => String(tens[t] + WORDS[u]))
+    .replace(/\b(twenty|thirty|forty|fifty)\b/g, (t) => String(tens[t]))
+    .replace(/\b(thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)\b/g, (t) => String(13 + ['thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'].indexOf(t)))
+    .replace(/\boh (\w+)\b/g, (_, u) => `0${WORDS[u] ?? u}`)
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^to /, '')
+  const later = s.match(/^(.+?) (later|from now|earlier)$/)
+  if (later) return parseTime(`${later[2] === 'from now' ? 'in ' : later[2] === 'later' ? '+' : '-'}${digits(later[1])}`, current, now)
+  if (s.startsWith('in ')) return parseTime(digits(s), current, now)
+  // "seven 45" is an hour and minutes; "20 to nine" is not.
+  const pair = digits(s).match(/^(\d{1,2}) (\d{2})( ?[ap]m)?$/)
+  return parseTime(pair ? `${pair[1]}:${pair[2]}${pair[3] ?? ''}` : s, current, now)
+}
+const digits = (s: string) =>
+  s.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/g, (w) => String(WORDS[w])).replace(/\band\b/g, ' ').replace(/\s+/g, ' ')

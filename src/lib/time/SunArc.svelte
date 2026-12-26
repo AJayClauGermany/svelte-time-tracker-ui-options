@@ -1,9 +1,19 @@
 <script lang="ts">
+  import type { Art } from '../core/art'
+  import Draw from '../core/Draw.svelte'
   import { drag, slider } from '../core/gestures'
   import { cueChange } from '../core/feedback.svelte'
   import { clamp, clock, mod, snap } from '../core/time'
 
-  let { value = $bindable(540), hour12 = true, step = 5 }: { value?: number; hour12?: boolean; step?: number } = $props()
+  let {
+    value = $bindable(540), hour12 = true, step = 5, skin,
+  }: {
+    value?: number
+    hour12?: boolean
+    step?: number
+    /** Send this across the sky in place of the sun: an emoji, a picture or a drawing. */
+    skin?: Art
+  } = $props()
 
   const X = (t: number) => (t / 1440) * 320
   const Y = (t: number) => 150 + 100 * Math.cos((t / 720) * Math.PI)
@@ -71,7 +81,7 @@
     </g>
     <g transform="translate({X(value)} {Y(value)})">
       <circle r="34" fill="#ffd34d" opacity={0.22 * (1 - dark)} />
-      <circle r="19" fill={dark > 0.6 ? '#ff9f45' : '#ffd34d'} />
+      {#if skin}<Draw art={skin} x={-24} y={-24} w={48} />{:else}<circle r="19" fill={dark > 0.6 ? '#ff9f45' : '#ffd34d'} />{/if}
     </g>
     <path d="M0 150C60 136 110 148 160 150S260 160 320 146V240H0Z" fill="#12361f" opacity={0.78 + dark * 0.16} />
     <path d="M0 182C80 164 150 196 220 184S300 172 320 178V240H0Z" fill="#0c2616" />

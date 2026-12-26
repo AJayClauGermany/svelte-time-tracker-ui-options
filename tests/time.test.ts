@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { brief, clock, delta, hms, human, parseTime, span, turn } from '../src/lib/core/time'
+import { brief, clock, delta, hms, human, parseSpoken, parseTime, span, turn } from '../src/lib/core/time'
 
 const at = (h: number, m = 0) => h * 60 + m
 
@@ -23,6 +23,17 @@ describe('parseTime', () => {
     expect(parseTime('ten to 12 am', evening)).toBe(at(23, 50))
   })
   it.each(['', 'hello', '25:00', '7:75', '13pm', '+', 'half', 'quarter to'])('rejects %j', (text) => expect(parseTime(text, morning)).toBeNull())
+})
+
+describe('parseSpoken', () => {
+  it.each([
+    ['Set it to half past seven.', at(7, 30)], ['quarter to nine', at(8, 45)], ['7:45 p.m.', at(19, 45)], ['seven forty five', at(7, 45)],
+    ['seven forty-five PM', at(19, 45)], ['six oh five', at(6, 5)], ['make it ten thirty please', at(10, 30)], ['noon', at(12)],
+    ['in twenty minutes', at(10, 20)], ['in an hour', at(11)], ['in half an hour', at(10, 30)], ['in two hours', at(12)],
+    ['an hour later', at(9)], ['ten minutes earlier', at(7, 50)], ['twenty minutes from now', at(10, 20)], ['nine in the evening', at(21)],
+    ['twenty past six', at(6, 20)], ['twenty to nine', at(8, 40)], ['eleven fifteen at night', at(23, 15)], ["7 o'clock", at(7)],
+  ])('%s', (text, want) => expect(parseSpoken(text, at(8), at(10))).toBe(want))
+  it.each(['', 'what is for lunch', 'to', 'in a bit'])('rejects %j', (text) => expect(parseSpoken(text, at(8), at(10))).toBeNull())
 })
 
 describe('formatting', () => {

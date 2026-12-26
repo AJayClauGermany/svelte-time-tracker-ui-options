@@ -4,9 +4,14 @@
   --tk-surface: light-dark(#ffffff, #1b1c21);
   --tk-accent: light-dark(#1f4bff, #6d8cff);
   --tk-on-accent: light-dark(#ffffff, #0c0d10);
+  --tk-soft: color-mix(in oklab, var(--tk-accent) 16%, var(--tk-surface));
+}
+
+/* Worked out again at every control, so they follow an ink or surface set on any parent. */
+:root,
+.tk {
   --tk-line: color-mix(in oklab, var(--tk-ink) 18%, transparent);
   --tk-dim: color-mix(in oklab, var(--tk-ink) 62%, var(--tk-surface));
-  --tk-soft: color-mix(in oklab, var(--tk-accent) 16%, var(--tk-surface));
 }
 
 /* Shared basics. Every control's root has class="tk". */
@@ -57,7 +62,7 @@ svg.tk {
   background: none;
   padding: 0;
 }
-.tk text {
+:where(.tk) text {
   fill: var(--tk-ink);
   font-weight: 600;
   text-anchor: middle;

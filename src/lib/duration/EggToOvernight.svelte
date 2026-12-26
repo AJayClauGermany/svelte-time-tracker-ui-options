@@ -3,12 +3,7 @@
   import { cueChange } from '../core/feedback.svelte'
   import { clamp, human } from '../core/time'
 
-  let { value = $bindable(1500) }: { value?: number } = $props()
-
-  const MIN = 10
-  const MAX = 86400
-  // Rough lengths of familiar things. Equal distances on the line are equal ratios of time.
-  const things = [
+  const familiar = [
     { s: 30, name: 'tying your shoes' },
     { s: 210, name: 'a song' },
     { s: 420, name: 'a boiled egg' },
@@ -18,6 +13,17 @@
     { s: 28800, name: 'a night’s sleep' },
     { s: 86400, name: 'a whole day' },
   ]
+  let {
+    value = $bindable(1500), things = familiar,
+  }: {
+    value?: number
+    /** Things your users know the length of, in seconds, 10 to 86400. */
+    things?: { s: number; name: string }[]
+  } = $props()
+
+  const MIN = 10
+  const MAX = 86400
+  // Equal distances on the line are equal ratios of time.
   const pos = (s: number) => Math.log(clamp(s, MIN, MAX) / MIN) / Math.log(MAX / MIN)
   const raw = (k: number) => MIN * (MAX / MIN) ** clamp(k, 0, 1)
   /** Steps get coarser as the time gets longer, so every stop is a number people use. */
